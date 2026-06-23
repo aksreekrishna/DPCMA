@@ -1,0 +1,19 @@
+{
+  "name": "dpcma-blockchain",
+  "version": "1.0.0",
+  "description": "DPCMA Smart Contract — Decentralized Persistent Cognitive Memory Architecture",
+  "main": "hardhat.config.js",
+  "scripts": {
+    "compile": "npx hardhat compile",
+    "test":    "npx hardhat test",
+    "deploy:local":   "npx hardhat run scripts/deploy.js --network localhost",
+    "deploy:ganache": "npx hardhat run scripts/deploy.js --network ganache",
+    "node":    "npx hardhat node",
+    "clean":   "npx hardhat clean"
+  },
+  "devDependencies": {
+    "@nomicfoundation/hardhat-toolbox": "^4.0.0",
+    "hardhat": "^2.22.0"
+  },
+  "keywords": ["blockchain", "AI", "memory", "dpcma", "solidity"]
+}

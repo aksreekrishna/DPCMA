@@ -1,0 +1,27 @@
+# Core AI / NLP
+sentence-transformers>=2.7.0
+ollama>=0.3.0
+
+# Vector database
+chromadb>=0.5.0
+
+# Document parsing
+pypdf>=4.0.0
+python-docx>=1.1.0
+
+# Web UI
+streamlit>=1.37.0
+
+# Data
+pandas>=2.0.0
+numpy>=1.26.0
+
+# Blockchain / Web3 (optional — for Solidity integration)
+# Install only if Ganache is running:
+# web3>=6.15.0
+
+# Testing
+pytest>=8.0.0
+
+# Web search (for general-knowledge answers without uploaded documents)
+duckduckgo-search>=6.2.0
