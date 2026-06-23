@@ -28,10 +28,11 @@ import json
 import os
 import hashlib
 from datetime import datetime
+import pandas as pd
 
 st.set_page_config(
     page_title="Comparison · DPCMA",
-    page_icon="",
+    page_icon="📊",
     layout="wide",
 )
 
@@ -94,7 +95,7 @@ def _integrity_score_without_bc() -> float:
 
 # ── Page header ───────────────────────────────────────────────────────────────
 st.markdown("""
-<h2 style='color:#f9fafb; margin-bottom:4px;'> Input / Output Comparison</h2>
+<h2 style='color:#f9fafb; margin-bottom:4px;'>📊 Input / Output Comparison</h2>
 <p style='color:#6b7280; margin-bottom:8px;'>
   Same query, two pipelines — <b style='color:#34d399'>With Blockchain</b> vs
   <b style='color:#f87171'>Without Blockchain</b>.
@@ -124,12 +125,12 @@ with st.sidebar:
     st.markdown(f"**Active answer mode:** `{info_mode}`")
     st.markdown("---")
     st.metric("Total comparison runs", len(st.session_state.comparison_runs))
-    if st.button(" Clear run history"):
+    if st.button("🗑️ Clear run history"):
         st.session_state.comparison_runs = []
         st.rerun()
 
 # ── Query input ───────────────────────────────────────────────────────────────
-st.markdown("###  Run a Comparison")
+st.markdown("### 🔍 Run a Comparison")
 col_input, col_btn = st.columns([5, 1])
 
 with col_input:
@@ -241,7 +242,7 @@ if run_btn and query.strip():
     # LIVE RESULTS for this run
     # ─────────────────────────────────────────────────────────────────────────
     st.divider()
-    st.markdown(f"###  Results for: *\"{q}\"*")
+    st.markdown(f"### 📈 Results for: *\"{q}\"*")
     st.caption(f"Context mode: **{context_label}** · Timestamp: {run['timestamp']}")
 
     # ── Metric cards ──────────────────────────────────────────────────────────
@@ -251,75 +252,73 @@ if run_btn and query.strip():
     delta_storage = storage_a - storage_b
 
     mc1.metric(
-        " Response Time",
-        f" {time_a} ms",
+        "⏱️ Response Time",
+        f"{time_a} ms",
         delta=f"+{delta_time} ms (blockchain overhead)",
         delta_color="inverse",
         help="Includes blockchain write for Pipeline A",
     )
     mc2.metric(
-        " Storage (bytes)",
-        f" {storage_a} B",
+        "💾 Storage (bytes)",
+        f"{storage_a} B",
         delta=f"+{delta_storage} B vs plain",
         delta_color="inverse",
         help="Blockchain block JSON vs plain record JSON",
     )
     mc3.metric(
-        " Output Tokens",
+        "🔢 Output Tokens",
         f"A: ~{tokens_a}",
         delta=f"B: ~{tokens_b}",
         delta_color="off",
         help="Approximate word count of the response",
     )
     mc4.metric(
-        " Integrity Score",
-        f" {integrity_a}%",
-        delta=f" {integrity_b}% (no BC)",
+        "🛡️ Integrity Score",
+        f"{integrity_a}%",
+        delta=f"{integrity_b}% (no BC)",
         delta_color="normal",
         help="% of blockchain blocks that pass hash verification",
     )
 
     # ── Side-by-side bar charts (native Streamlit) ────────────────────────────
-    import pandas as pd
-
     chart_col1, chart_col2 = st.columns(2)
 
     with chart_col1:
-        st.markdown("####  Response Time (ms)")
+        st.markdown("#### ⏱️ Response Time (ms)")
         time_df = pd.DataFrame({
-            "Pipeline": ["With Blockchain", "Without Blockchain"],
-            "Time (ms)": [time_a, time_b],
-        }).set_index("Pipeline")
+            "With Blockchain": [time_a],
+            "Without Blockchain": [time_b]
+        })
         st.bar_chart(time_df, color=["#34d399", "#f87171"])
 
     with chart_col2:
-        st.markdown("####  Storage Overhead (bytes)")
+        st.markdown("#### 💾 Storage Overhead (bytes)")
         stor_df = pd.DataFrame({
-            "Pipeline": ["With Blockchain", "Without Blockchain"],
-            "Bytes": [storage_a, storage_b],
-        }).set_index("Pipeline")
+            "With Blockchain": [storage_a],
+            "Without Blockchain": [storage_b]
+        })
         st.bar_chart(stor_df, color=["#34d399", "#f87171"])
 
     chart_col3, chart_col4 = st.columns(2)
 
     with chart_col3:
-        st.markdown("####  Token Output")
+        st.markdown("#### 🔢 Token Output")
         tok_df = pd.DataFrame({
-            "Pipeline": ["With Blockchain", "Without Blockchain"],
-            "Tokens": [tokens_a, tokens_b],
-        }).set_index("Pipeline")
+            "With Blockchain": [tokens_a],
+            "Without Blockchain": [tokens_b]
+        })
         st.bar_chart(tok_df, color=["#34d399", "#f87171"])
 
     with chart_col4:
-        st.markdown("####  Integrity Score (%)")
+        st.markdown("#### 🛡️ Integrity Score (%)")
         int_df = pd.DataFrame({
-            "Pipeline": ["With Blockchain", "Without Blockchain"],
-            "Integrity (%)": [integrity_a, integrity_b],
-        }).set_index("Pipeline")
+            "With Blockchain": [integrity_a],
+            "Without Blockchain": [integrity_b]
+        })
         st.bar_chart(int_df, color=["#34d399", "#f87171"])
 
     # ── Response text comparison ───────────────────────────────────────────────
-    st.markdown("####  Response Comparison")
+    st.markdown("#### 💬 Response Comparison")
     rc1, rc2 = st.columns(2)
 
     with rc1:
@@ -345,7 +344,7 @@ if run_btn and query.strip():
         )
 
     # ── Overhead summary ──────────────────────────────────────────────────────
-    st.markdown("####  Blockchain Overhead Summary")
+    st.markdown("#### 📊 Blockchain Overhead Summary")
     overhead_pct_time    = round((delta_time / max(time_b, 1)) * 100, 1)
     overhead_pct_storage = round((delta_storage / max(storage_b, 1)) * 100, 1)
 
@@ -365,9 +364,7 @@ elif run_btn and not query.strip():
 # ─────────────────────────────────────────────────────────────────────────────
 if len(st.session_state.comparison_runs) >= 2:
     st.divider()
-    st.markdown("###  Historical Trend — All Comparison Runs")
-
-    import pandas as pd
+    st.markdown("### 📈 Historical Trend — All Comparison Runs")
 
     runs = st.session_state.comparison_runs
     labels = [f"#{i+1}: {r['query'][:20]}…" if len(r['query']) > 20
@@ -376,25 +373,25 @@ if len(st.session_state.comparison_runs) >= 2:
 
     # Build DataFrames
     time_trend_df = pd.DataFrame({
-        "Run":                labels,
+        "Run":                  labels,
         "With Blockchain":    [r["with_bc"]["time_ms"]    for r in runs],
         "Without Blockchain": [r["without_bc"]["time_ms"] for r in runs],
     }).set_index("Run")
 
     storage_trend_df = pd.DataFrame({
-        "Run":                labels,
+        "Run":                  labels,
         "With Blockchain":    [r["with_bc"]["storage_b"]    for r in runs],
         "Without Blockchain": [r["without_bc"]["storage_b"] for r in runs],
     }).set_index("Run")
 
     token_trend_df = pd.DataFrame({
-        "Run":                labels,
+        "Run":                  labels,
         "With Blockchain":    [r["with_bc"]["tokens"]    for r in runs],
         "Without Blockchain": [r["without_bc"]["tokens"] for r in runs],
     }).set_index("Run")
 
     integrity_trend_df = pd.DataFrame({
-        "Run":                labels,
+        "Run":                  labels,
         "With Blockchain":    [r["with_bc"]["integrity"]    for r in runs],
         "Without Blockchain": [r["without_bc"]["integrity"] for r in runs],
     }).set_index("Run")
@@ -402,25 +399,25 @@ if len(st.session_state.comparison_runs) >= 2:
     tc1, tc2 = st.columns(2)
 
     with tc1:
-        st.markdown("** Response Time Over Runs (ms)**")
+        st.markdown("**⏱️ Response Time Over Runs (ms)**")
         st.line_chart(time_trend_df, color=["#34d399", "#f87171"])
 
     with tc2:
-        st.markdown("** Storage Size Over Runs (bytes)**")
+        st.markdown("**💾 Storage Size Over Runs (bytes)**")
         st.line_chart(storage_trend_df, color=["#34d399", "#f87171"])
 
     tc3, tc4 = st.columns(2)
 
     with tc3:
-        st.markdown("** Token Output Over Runs**")
+        st.markdown("**🔢 Token Output Over Runs**")
         st.line_chart(token_trend_df, color=["#34d399", "#f87171"])
 
     with tc4:
-        st.markdown("** Integrity Score Over Runs (%)**")
+        st.markdown("**🛡️ Integrity Score Over Runs (%)**")
         st.line_chart(integrity_trend_df, color=["#34d399", "#f87171"])
 
     # ── Summary stats table ───────────────────────────────────────────────────
-    st.markdown("### Aggregate Summary")
+    st.markdown("### 📋 Aggregate Summary")
 
     avg_time_a  = round(sum(r["with_bc"]["time_ms"]    for r in runs) / len(runs), 1)
     avg_time_b  = round(sum(r["without_bc"]["time_ms"] for r in runs) / len(runs), 1)
@@ -464,10 +461,10 @@ if len(st.session_state.comparison_runs) >= 2:
     )
 
     # ── Export ────────────────────────────────────────────────────────────────
-    st.markdown("#### Export Results")
+    st.markdown("#### 📥 Export Results")
     export_data = json.dumps(st.session_state.comparison_runs, indent=2)
     st.download_button(
-        label=" Download comparison_results.json",
+        label="📥 Download comparison_results.json",
         data=export_data,
         file_name="comparison_results.json",
         mime="application/json",
@@ -480,7 +477,7 @@ elif len(st.session_state.comparison_runs) == 1:
 else:
     # Empty state — show architecture explanation
     st.divider()
-    st.markdown("### How It Works")
+    st.markdown("### 🛠️ How It Works")
 
     st.markdown("""
     <div style='display:grid; grid-template-columns:1fr 1fr; gap:20px; margin-top:8px;'>
@@ -513,7 +510,7 @@ Query
     st.markdown("""
     <div style='background:#0f0f1e; border:1px solid #1e1e3a; border-radius:12px;
          padding:20px; margin-top:20px;'>
-    <p style='color:#a78bfa; font-weight:700; margin:0 0 12px 0;'> Metrics Compared</p>
+    <p style='color:#a78bfa; font-weight:700; margin:0 0 12px 0;'>🔹 Metrics Compared</p>
     <table style='width:100%; font-size:0.85rem; border-collapse:collapse; color:#c8ccd4;'>
     <tr style='color:#6b7280; border-bottom:1px solid #1e1e3a;'>
         <th style='text-align:left; padding:8px;'>Metric</th>
@@ -521,24 +518,24 @@ Query
         <th>Without Blockchain</th>
     </tr>
     <tr style='border-bottom:1px solid #1e1e3a;'>
-        <td style='padding:8px;'> Response Time</td>
+        <td style='padding:8px;'>⏱️ Response Time</td>
         <td style='text-align:center;'>LLM + hash computation + JSON write</td>
         <td style='text-align:center;'>LLM + simple JSON write</td>
     </tr>
     <tr style='border-bottom:1px solid #1e1e3a;'>
-        <td style='padding:8px;'> Storage Size</td>
+        <td style='padding:8px;'>💾 Storage Size</td>
         <td style='text-align:center;'>Full block JSON (+ hash fields)</td>
         <td style='text-align:center;'>Minimal record JSON</td>
     </tr>
     <tr style='border-bottom:1px solid #1e1e3a;'>
-        <td style='padding:8px;'> Token Output</td>
+        <td style='padding:8px;'>🔢 Token Output</td>
         <td style='text-align:center;'>Identical (same LLM, same context)</td>
         <td style='text-align:center;'>Identical</td>
     </tr>
     <tr>
-        <td style='padding:8px;'> Integrity Score</td>
-        <td style='text-align:center; color:#34d399;'> 100% (cryptographic chain)</td>
-        <td style='text-align:center; color:#f87171;'> 0% (no tamper detection)</td>
+        <td style='padding:8px;'>🛡️ Integrity Score</td>
+        <td style='text-align:center; color:#34d399;'>🛡️ 100% (cryptographic chain)</td>
+        <td style='text-align:center; color:#f87171;'>❌ 0% (no tamper detection)</td>
     </tr>
     </table>
     </div>

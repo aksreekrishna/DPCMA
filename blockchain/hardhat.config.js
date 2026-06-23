@@ -14,12 +14,12 @@ module.exports = {
   networks: {
     // Local Ganache / Hardhat node
     localhost: {
-      url: "http://127.0.0.1:8545",
+      url: "http://localhost:8545",
       chainId: 31337,
     },
     // Ganache CLI (default port 7545)
     ganache: {
-      url: "http://127.0.0.1:7545",
+      url: "http://localhost:7545",
       chainId: 1337,
       accounts: {
         mnemonic: "test test test test test test test test test test test junk",
